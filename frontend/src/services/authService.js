@@ -8,7 +8,18 @@ export const authService = {
   async login(credentials) {
     try {
       const response = await api.post("/login", credentials);
-      return response.data;
+      const token = response.data?.token || response.data?.access_token;
+      const backendUser = response.data?.user;
+      const user = backendUser
+        ? {
+            id: backendUser.id,
+            name: backendUser.full_name || backendUser.name || "User",
+            email: backendUser.email,
+            goal: backendUser.goal || sampleUser.goal
+          }
+        : null;
+
+      return { token, user };
     } catch (error) {
       if (import.meta.env.DEV) {
         return {
@@ -23,8 +34,24 @@ export const authService = {
 
   async register(payload) {
     try {
-      const response = await api.post("/register", payload);
-      return response.data;
+      const response = await api.post("/register", {
+        email: payload.email,
+        password: payload.password,
+        full_name: payload.name
+      });
+
+      const token = response.data?.token || response.data?.access_token;
+      const backendUser = response.data?.user;
+      const user = backendUser
+        ? {
+            id: backendUser.id,
+            name: backendUser.full_name || backendUser.name || payload.name || "User",
+            email: backendUser.email,
+            goal: payload.goal || sampleUser.goal
+          }
+        : null;
+
+      return { token, user };
     } catch (error) {
       if (import.meta.env.DEV) {
         return {

@@ -19,7 +19,7 @@ function Login() {
       await login(form);
       navigate(from, { replace: true });
     } catch (error) {
-      toast.error(error.response?.data?.message || "Login failed.");
+      toast.error(error.response?.data?.detail || error.response?.data?.message || "Login failed.");
     } finally {
       setSubmitting(false);
     }

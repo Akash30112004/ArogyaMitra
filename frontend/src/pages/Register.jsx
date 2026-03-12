@@ -17,7 +17,7 @@ function Register() {
       await register(form);
       navigate("/", { replace: true });
     } catch (error) {
-      toast.error(error.response?.data?.message || "Registration failed.");
+      toast.error(error.response?.data?.detail || error.response?.data?.message || "Registration failed.");
     } finally {
       setSubmitting(false);
     }

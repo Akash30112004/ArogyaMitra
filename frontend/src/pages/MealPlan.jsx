@@ -9,10 +9,34 @@ function MealPlan() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const normalizeMealPlan = (items) => {
+      if (!Array.isArray(items)) {
+        return sampleMealPlan;
+      }
+
+      return items.map((meal, index) => ({
+        day: meal.day || `Day ${index + 1}`,
+        breakfast: meal.breakfast || "-",
+        lunch: meal.lunch || "-",
+        dinner: meal.dinner || "-",
+        snacks: meal.snacks || "-",
+        calories: Number(meal.calories || 0),
+        macros: {
+          protein: Number(meal.macros?.protein || 0),
+          carbs: Number(meal.macros?.carbs || 0),
+          fat: Number(meal.macros?.fat || 0)
+        }
+      }));
+    };
+
     const fetchMealPlan = async () => {
       try {
-        const response = await api.get("/generate-meal-plan");
-        setPlan(response.data?.plan || response.data || sampleMealPlan);
+        const response = await api.post("/generate-meal-plan", {
+          calories: 2200,
+          diet: "balanced",
+          allergies: []
+        });
+        setPlan(normalizeMealPlan(response.data?.plan || response.data));
       } catch {
         setPlan(sampleMealPlan);
       } finally {

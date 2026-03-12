@@ -34,6 +34,7 @@ function AIChat() {
     try {
       const response = await api.post("/ai-coach-chat", { message: userMessage.content });
       const reply =
+        response.data?.reply ||
         response.data?.response ||
         response.data?.message ||
         "I can help you restructure training and meals around travel, recovery, and schedule changes.";

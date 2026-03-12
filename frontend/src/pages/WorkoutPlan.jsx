@@ -9,10 +9,30 @@ function WorkoutPlan() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const normalizeWorkoutPlan = (items) => {
+      if (!Array.isArray(items)) {
+        return sampleWorkoutPlan;
+      }
+
+      return items.map((workout, index) => ({
+        day: workout.day || `Day ${index + 1}`,
+        warmup: Array.isArray(workout.warmup) ? workout.warmup.join(", ") : workout.warmup || "General mobility",
+        exercises: Array.isArray(workout.exercises) ? workout.exercises : [],
+        restTime: workout.restTime || workout.rest_time || "45 sec",
+        fitnessTips: workout.fitnessTips || workout.tips || "Focus on controlled movement and form.",
+        videoUrl: Array.isArray(workout.youtube_links) && workout.youtube_links.length > 0 ? workout.youtube_links[0] : workout.videoUrl || "#",
+        progress: Number(workout.progress || 0)
+      }));
+    };
+
     const fetchWorkoutPlan = async () => {
       try {
-        const response = await api.get("/generate-workout");
-        setPlan(response.data?.plan || response.data || sampleWorkoutPlan);
+        const response = await api.post("/generate-workout", {
+          goal: "general fitness",
+          location: "home",
+          available_time: "30 minutes"
+        });
+        setPlan(normalizeWorkoutPlan(response.data?.plan || response.data));
       } catch {
         setPlan(sampleWorkoutPlan);
       } finally {

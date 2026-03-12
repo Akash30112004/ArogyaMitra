@@ -9,10 +9,47 @@ function ProgressTracker() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const buildProgressModel = (entries) => {
+      if (!Array.isArray(entries) || entries.length === 0) {
+        return sampleProgress;
+      }
+
+      const latest = entries[entries.length - 1];
+      const caloriesTrend = entries.map((item, index) => ({
+        day: `D${index + 1}`,
+        value: Number(item.calories_burned || 0)
+      }));
+      const workoutStreak = entries.map((item, index) => ({
+        day: `D${index + 1}`,
+        completed: item.workout_completed ? 1 : 0
+      }));
+      const weightProgress = entries
+        .filter((item) => item.weight !== null && item.weight !== undefined)
+        .map((item, index) => ({
+          week: `W${index + 1}`,
+          value: Number(item.weight)
+        }));
+      const completedCount = entries.filter((item) => item.workout_completed).length;
+
+      return {
+        streak: Number(latest.streaks || 0),
+        caloriesBurned: Number(latest.calories_burned || 0),
+        steps: sampleProgress.steps,
+        weeklySummary: `${completedCount} workouts completed across ${entries.length} tracked days`,
+        weightProgress: weightProgress.length > 0 ? weightProgress : sampleProgress.weightProgress,
+        caloriesTrend,
+        weeklyActivity: [
+          { name: "Completed", value: completedCount },
+          { name: "Pending", value: Math.max(entries.length - completedCount, 0) }
+        ],
+        workoutStreak
+      };
+    };
+
     const fetchProgress = async () => {
       try {
         const response = await api.get("/progress");
-        setProgress(response.data || sampleProgress);
+        setProgress(buildProgressModel(response.data));
       } catch {
         setProgress(sampleProgress);
       } finally {
